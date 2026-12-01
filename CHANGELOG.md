@@ -2,6 +2,10 @@
 
 Versions are in `pyproject.toml`. A tag is the bare version (`0.2.0`, no `v`) on the commit that carries it, and a vendored copy records it in its `VERSION.md`.
 
+## Unreleased
+
+- README: "Buttons and links" (humemai/design-system#31): a link or a button by behaviour, when a link takes the button look, primary, secondary, and plain links, their order, labels, not disabling, equal choices, and how humem.ai applies it to project pages. Sources and reasons in `docs/decisions.md`. Docs only: nothing under `css/`, `js/`, `logo/`, `assets/` or `export/` changed, so a vendored copy's hash and `VERSION.md` stay as they are and no consumer needs `scripts/vendor-all.sh` for it. The next release that changes a vendored file carries this line.
+
 ## 0.3.0 (2026-11-27)
 
 Tabs, label and value rows, and the static card, promoted from the Humem Tower (humemai/design-system#16, #17).
