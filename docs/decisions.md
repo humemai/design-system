@@ -188,6 +188,20 @@ The Humem Tower built three pieces in its own stylesheet (`tw-tabs`, `tw-kv`, `t
 - **Left in the Tower.** The second level of tabs (`tw-tabs--sub`), the wide and the two-column label lists (`tw-kv--wide`, `tw-kv--cols`), the card title and the footer line have one consumer each. They stay there until a second one needs them.
 - **Checks.** `tabs`, `key-values` and `static-card` in `scripts/check_layout.py`, each with a bad variant. No new colour pairing: the three use pairings that `scripts/check.py` already holds.
 
+## Buttons and links (2026-12-01)
+
+On humem.ai the first entry of a project's list of links became the primary button, so the red button was the documentation on one page, a repository on another, and an external website on a third (humemai/design-system#31, humemai/humem.ai#189). The README ("Buttons and links") takes the general rules from established design systems and then says how the website applies them. What they say, in my words:
+
+- [GOV.UK, Button](https://design-system.service.gov.uk/components/button/): one default button per page for the main action, labels in sentence case that say what happens, avoid disabled buttons, and a warning button only with a confirmation step.
+- [Primer, Button guidelines](https://primer.style/product/components/button/guidelines): preferably one primary, never two side by side, and a control that cannot act yet still responds and explains why.
+- [Atlassian, Button usage](https://atlassian.design/components/button/usage): one primary per page or area, labels that start with a verb, buttons for actions and links for navigation, and an enabled button with a message instead of a disabled one.
+- [Carbon, Button usage](https://carbondesignsystem.com/components/button/usage/): one primary per screen and none on some pages, the primary first on a full page and last in a dialog, links for navigation, and a button disabled while its action loads.
+- [Nielsen Norman Group, Buttons vs. Links](https://www.nngroup.com/videos/buttons-vs-links/): a button triggers an action and a link navigates.
+
+The limits of three buttons and four words are this system's own. Primer puts the primary at the end of a button group; I follow Carbon, because a reader of a page starts at the first button and a dialog ends on its confirmation.
+
+The website: a reader of a software page most likely wants to use the thing, so the documentation leads; a reader of a research page wants the evidence, so the paper leads; the repository is what both fall back to. Links that lead away from the project or only sideways are never the main next step. Consent is the case of two equal choices: under EU consent guidance refusing must be as easy and as prominent as accepting, so Accept and Decline look the same. No component or color is new.
+
 ## Words: tagline and descriptor (2026-09-27)
 
 - **Tagline:** "Machines with human-like memory". Taewoon's line, first on the LinkedIn page. It's short, and it ties to the name (human + memory) and to the mark (a head holding a graph). On banners and cards it's the headline, in Newsreader.

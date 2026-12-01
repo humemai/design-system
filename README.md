@@ -104,6 +104,30 @@ How a page acts, as opposed to how it looks. These rules apply to every HumemAI 
 - **Destructive actions.** Put them in an overflow menu, in `--hm-danger` ink with words, never colour alone. Confirm with a filled button in `--hm-danger`. Place each action next to the thing it acts on.
 - **Repeated items.** Cards in a row share one height, with the footer line at the bottom: use `.hm-card-grid` and `.hm-card`, clamp long text, and set no fixed heights. In a list, each control sits at the same x in every row and never wraps. Text that overflows ends in an ellipsis, not a fade.
 
+## Buttons and links
+
+What looks like a button, which one is primary, and what it says. Sources in `docs/decisions.md` ("Buttons and links").
+
+- **The element follows the behaviour.** A link goes somewhere (`<a href>`) and a button does something (`<button>`), whatever it looks like.
+- **A link in a button look** is only for a page's main calls to action: the hero, the closing section, and the header. Links in running text, resource lists, and cards stay plain links.
+- **Three levels.** Primary (filled) is the one main next step: at most one per page area, and a page may have none. Secondary (outline) is an alternative beside it. Everything else is a link. A group has at most three buttons.
+- **Order.** The primary comes first on a page and last in a dialog.
+- **Destructive actions** have their own rule: [Behaviour](#behaviour), "Destructive actions".
+- **Labels.** Sentence case, starting with a verb, four words or fewer. The same destination gets the same words everywhere.
+- **Do not disable a button to block a step.** Leave it enabled, and when it is pressed say what is missing. A button may be disabled while its own action is running.
+- **Equal choices share one style,** neither of them primary, above all Accept and Decline in a cookie consent banner: refusing must be as easy and as prominent as accepting.
+
+### On humem.ai
+
+How the website applies the rules above.
+
+- The header's "View GitHub" is primary on every page. It is the one site-wide exception and does not count toward the primary of the page below it.
+- On a software page the primary is the documentation, or the repository when there is no documentation. On a research page it is the paper, or the repository when there is no paper.
+- The second button is secondary: the repository when it is not the primary; otherwise the documentation on a research page, and the next most useful link on a software page or where there is no documentation.
+- The sibling page (the same project's software or research page), a package index, an external website, and an issue tracker are never primary on a project page. The sibling page is a button only when nothing else can take the second place.
+- A hero button to a paper, documentation, or a repository reads "Read paper", "Read docs", or "View GitHub". Only a page that links two repositories adds a suffix: "View GitHub (RoomEnv)". A resource list further down may use longer names.
+- The website's build checks the order of a project page's two buttons, and that a news post has at most one primary (`scripts/check-hero-buttons.mjs` in humemai/humem.ai). The rest is a convention.
+
 ## Hints
 
 A term, a status or a column head that a reader cannot guess gets a "?" (`.hm-hint`) with a short bubble. A mouse opens the bubble by hovering the button, and leaving closes it unless the button was clicked, which pins it. A click, a tap or Enter opens it everywhere else, and Esc or a tap outside closes it. The browser's Popover API does the opening and the closing. `js/hint.js` adds what it lacks: it places the bubble under its button (above it near the bottom of the screen), keeps it on screen, follows scrolling and resizing, and adds the hover. The button is a 24px circle with a 3:1 border; at 999px and narrower it stays 24px and grows a 44px hit area, so a table head keeps its layout. Hover, focus and the open state turn it oxblood (rose in dark mode), and a keyboard gets the focus ring. The bubble resets every inherited text style, so a hint can sit inside an all-caps, letter-spaced column head and its sentence still reads as body text. `aria-describedby` gives a screen reader the sentence on focus. It needs the Popover API, which every current browser has.
