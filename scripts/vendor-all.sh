@@ -18,6 +18,7 @@ set -euo pipefail
 CONSUMERS=(
   "humem.ai:public/brand"
   "audit-ready-memory:docs/brand"
+  "humemdb:docs/brand"
   "humemai-docs:brand"
   "../tae898/humem-ops:src/controlplane/tower/static/brand"
 )

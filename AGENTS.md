@@ -1,6 +1,6 @@
 # AGENTS.md: humemai/design-system
 
-The HumemAI brand in one repository: tokens, components, the logo and the export assets. humem.ai, docs.humem.ai, the audit-ready-memory docs, the ArcadeDB bindings docs and the Humem Tower carry vendored copies. Read `README.md` first, then `docs/decisions.md` for why a value is what it is.
+The HumemAI brand in one repository: tokens, components, the logo and the export assets. humem.ai, docs.humem.ai, the audit-ready-memory docs, the HumemDB docs, the ArcadeDB bindings docs and the Humem Tower carry vendored copies. Read `README.md` first, then `docs/decisions.md` for why a value is what it is.
 
 ## Before you push
 
