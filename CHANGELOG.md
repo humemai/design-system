@@ -4,6 +4,8 @@ Versions are in `pyproject.toml`. A tag is the bare version (`0.2.0`, no `v`) on
 
 ## Unreleased
 
+- Formatting and linting (Biome 2.6.11, pre-commit, `lint` workflow): `css/components.css`, `css/mkdocs.css` and `js/hint.js` are reformatted (spaces, line width 120) and `js/hint.js` uses `?.` and `Object.hasOwn`. The rendered fixture page is pixel-identical and the stylesheets parse to the same rules, but the bytes of vendored files changed, so a vendored copy's hash differs and `scripts/vendor-all.sh --check` will list every consumer as behind. The next release that changes a vendored file carries this line.
+
 - README: "Buttons and links" (humemai/design-system#31): a link or a button by behaviour, when a link takes the button look, primary, secondary, and plain links, their order, labels, not disabling, equal choices, and how humem.ai applies it to project pages. Sources and reasons in `docs/decisions.md`. Docs only: nothing under `css/`, `js/`, `logo/`, `assets/` or `export/` changed, so a vendored copy's hash and `VERSION.md` stay as they are and no consumer needs `scripts/vendor-all.sh` for it. The next release that changes a vendored file carries this line.
 
 - `scripts/vendor-all.sh` lists tiervec's documentation site (`docs/brand`) as a consumer (humemai/design-system#35), so `--check` sees a copy that is behind. Scripts only: no vendored file changed.
