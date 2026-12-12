@@ -29,8 +29,8 @@ export function bindHints(doc = document) {
   const bubbleOf = (trigger) => doc.getElementById(trigger.getAttribute("popovertarget") || "");
   const triggerOf = (bubble) =>
     Array.from(doc.querySelectorAll(".hm-hint")).find((t) => t.getAttribute("popovertarget") === bubble.id);
-  const hintAt = (target) => (target && target.closest ? target.closest(".hm-hint") : null);
-  const isBubble = (el) => el && el.classList && el.classList.contains("hm-hint__bubble");
+  const hintAt = (target) => (target?.closest ? target.closest(".hm-hint") : null);
+  const isBubble = (el) => el?.classList?.contains("hm-hint__bubble");
   const isOpen = (bubble) => bubble.matches(":popover-open");
 
   function place(bubble) {
@@ -126,7 +126,7 @@ export function bindHints(doc = document) {
 let hintSeq = 0;
 
 function entryFor(glossary, key) {
-  const entry = glossary && Object.prototype.hasOwnProperty.call(glossary, key) ? glossary[key] : undefined;
+  const entry = glossary && Object.hasOwn(glossary, key) ? glossary[key] : undefined;
   if (!entry || typeof entry.text !== "string" || !entry.text) {
     throw new Error(`termHint: no glossary entry for key "${key}"`);
   }
@@ -137,7 +137,12 @@ function entryFor(glossary, key) {
 }
 
 function esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 const MORE = "Learn more";
@@ -146,9 +151,13 @@ export function termHint(glossary, key, term) {
   const entry = entryFor(glossary, key);
   const id = `hm-hint-${++hintSeq}`;
   const label = esc(`What is ${term ?? entry.term ?? key}?`);
-  const more = entry.learnMore ? `<br><a href="${esc(entry.learnMore)}" target="_blank" rel="noopener">${MORE}</a>` : "";
-  return `<button type="button" class="hm-hint" popovertarget="${id}" popovertargetaction="show" aria-label="${label}" aria-describedby="${id}">?</button>`
-    + `<span id="${id}" class="hm-hint__bubble" popover role="tooltip">${esc(entry.text)}${more}</span>`;
+  const more = entry.learnMore
+    ? `<br><a href="${esc(entry.learnMore)}" target="_blank" rel="noopener">${MORE}</a>`
+    : "";
+  return (
+    `<button type="button" class="hm-hint" popovertarget="${id}" popovertargetaction="show" aria-label="${label}" aria-describedby="${id}">?</button>` +
+    `<span id="${id}" class="hm-hint__bubble" popover role="tooltip">${esc(entry.text)}${more}</span>`
+  );
 }
 
 export function termHintElement(glossary, key, term, doc = globalThis.document) {

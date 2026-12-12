@@ -310,6 +310,8 @@ The copy holds `css/`, `js/`, `logo/`, `assets/` and the icon files, and carries
 
 ## Checking pages
 
+Format and lint with `uvx pre-commit==4.7.0 run --all-files` (Biome with its defaults except two-space indent and a line width of 120, `biome.jsonc`). HTML and Markdown are not formatted: the email signature is pasted into mail clients, the layout fixture is patched by exact string, and Biome re-pads Markdown tables on every edit.
+
 Review pages at these sizes (CSS pixels): 360×800 and 390×844 (phones), 768×1024 (tablet), 984×1092 (unfolded foldable), 1280×720 (laptop), 1920×1080 (desktop, the main review size) and 2560×1440 (a large monitor: the page stays a centred 1180px and the rest is margin). Then two zoom checks, because a size alone does not show them: 320 CSS px wide (a 1280px window at 400% zoom), where the page must not scroll sideways except inside a table's own scroller, and a 200% root font size (`html { font-size: 200% }`) at 320 and at 1280, where nothing may be clipped or overlap. `scripts/check_layout.py` does the width and root-size part on the fixture page; do it by hand on a real page. Prose stays at the measure on every screen; data tables may be wider (see `docs/decisions.md`, Wide content).
 
 ## Licence

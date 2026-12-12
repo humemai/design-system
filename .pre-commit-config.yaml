@@ -1,0 +1,24 @@
+# Run with `uvx pre-commit==4.7.0 run --all-files`; CI runs the same command (.github/workflows/lint.yml).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+        exclude: '^fonts/|\.(svg|png|ico|ttf)$'
+      - id: trailing-whitespace
+        exclude: '^fonts/|\.(svg|png|ico|ttf)$'
+      - id: mixed-line-ending
+        exclude: '^fonts/|\.(svg|png|ico|ttf)$'
+  - repo: https://github.com/biomejs/pre-commit
+    rev: 19865851e014cbe6138e295365f95ca51bf953f8 # frozen: v0.6.1
+    hooks:
+      - id: biome-ci
+        additional_dependencies: ["@biomejs/biome@2.6.11"]
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
+    hooks:
+      - id: actionlint

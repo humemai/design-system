@@ -4,6 +4,7 @@ The HumemAI brand in one repository: tokens, components, the logo and the export
 
 ## Before you push
 
+- `uvx pre-commit==4.7.0 run --all-files`: Biome (format and lint, config in `biome.jsonc`), file hygiene and actionlint, the same as the `lint` workflow. Formatting `css/` and `js/` changes what `scripts/vendor-into.sh` copies, so a formatting change is a vendored-file change.
 - `uv sync --locked`, then `uv run python scripts/check.py` and `uv run --no-project --with tinycss2==1.4.0 python -I scripts/check_css.py`.
 - `uv run --no-project --with tinycss2==1.4.0 python -I scripts/check_css.py --self-test`: every static layout rule fails on its fixture.
 - `node scripts/test-hint.mjs`.

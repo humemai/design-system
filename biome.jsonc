@@ -1,0 +1,33 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      // HTML is not formatted: assets/email-signature.html is a single-line payload that is pasted into mail clients,
+      // and scripts/fixtures/layout/page.html is patched by exact string in scripts/check_layout.py.
+      "!**/*.html",
+      // Markdown is not formatted: Biome re-pads every table column of the README and the docs on each width change.
+      "!**/*.md",
+      "!**/uv.lock"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "overrides": [
+    {
+      // The reduced-motion reset must beat every component's own animation and transition declarations.
+      "includes": ["css/base.css"],
+      "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
+    },
+    {
+      // .hm-tabs a:hover and .hm-hint__bubble a style different components, and a bubble is never inside a tab link.
+      "includes": ["css/components.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    },
+    {
+      // The tokens are a hand-aligned table with upper-case hex values, as the README and scripts/check.py write them.
+      "includes": ["css/tokens.css"],
+      "formatter": { "enabled": false }
+    }
+  ]
+}

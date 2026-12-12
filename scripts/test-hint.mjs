@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "..", "js", "hint.js");
@@ -32,19 +32,47 @@ assert.equal(typeof bindHints, "function", "bindHints is exported");
 // 2. The port keeps no Stateloop class or id prefix.
 assert.ok(!/stl-/.test(readFileSync(src, "utf8")), "js/hint.js still names an stl- class");
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 class Node {
-  constructor(tag) { this.tag = tag; this.attrs = []; this.kids = []; }
-  setAttribute(k, v) { this.attrs.push([k, String(v)]); }
-  set type(v) { this.setAttribute("type", v); }
-  set className(v) { this.setAttribute("class", v); }
-  set id(v) { this.setAttribute("id", v); }
-  set href(v) { this.setAttribute("href", v); }
-  set target(v) { this.setAttribute("target", v); }
-  set rel(v) { this.setAttribute("rel", v); }
-  set textContent(v) { this.kids = [String(v)]; }
-  append(...nodes) { this.kids.push(...nodes); }
+  constructor(tag) {
+    this.tag = tag;
+    this.attrs = [];
+    this.kids = [];
+  }
+  setAttribute(k, v) {
+    this.attrs.push([k, String(v)]);
+  }
+  set type(v) {
+    this.setAttribute("type", v);
+  }
+  set className(v) {
+    this.setAttribute("class", v);
+  }
+  set id(v) {
+    this.setAttribute("id", v);
+  }
+  set href(v) {
+    this.setAttribute("href", v);
+  }
+  set target(v) {
+    this.setAttribute("target", v);
+  }
+  set rel(v) {
+    this.setAttribute("rel", v);
+  }
+  set textContent(v) {
+    this.kids = [String(v)];
+  }
+  append(...nodes) {
+    this.kids.push(...nodes);
+  }
   html() {
     const a = this.attrs.map(([k, v]) => (v === "" ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("");
     if (this.tag === "br") return "<br>";
@@ -57,7 +85,7 @@ const idsOf = (html) => [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
 
 const G = {
   est: { term: "the estimate", text: "How long the lane expects the job to take, in hours." },
-  tag: { term: "a tag", text: 'Use <b>"R&D"</b> & \'more\'' },
+  tag: { term: "a tag", text: "Use <b>\"R&D\"</b> & 'more'" },
   more: { term: "a rule", text: "Short.", learnMore: "https://example.com/doc?a=1&b=2" },
   rel: { term: "a rule", text: "Short.", learnMore: "/docs/rule.md" },
   bad: { term: "x", text: "Short.", learnMore: "javascript:alert(1)" },
@@ -81,7 +109,11 @@ const ids = [id1, ...idsOf(second), ...idsOf(el)];
 assert.equal(new Set(ids).size, 3, `three hints, three ids: ${ids}`);
 assert.ok(ids.every((i) => /^hm-hint-\d+$/.test(i)));
 assert.equal(Number(ids[1].split("-")[2]), Number(id1.split("-")[2]) + 1, "the counter counts up by one");
-assert.equal(el.replace(/hm-hint-\d+/g, "ID"), second.replace(/hm-hint-\d+/g, "ID"), "the element serialises like the string");
+assert.equal(
+  el.replace(/hm-hint-\d+/g, "ID"),
+  second.replace(/hm-hint-\d+/g, "ID"),
+  "the element serialises like the string",
+);
 
 // 5. The term argument is the label; without it the entry's own term is.
 assert.match(termHint(G, "est", "a figure"), /aria-label="What is a figure\?"/);
@@ -94,18 +126,31 @@ assert.ok(!tag.includes("<b>"), "no raw tag from the sentence");
 assert.ok(tag.includes('aria-label="What is a &quot;tag&quot; &lt;i&gt;?"'), tag);
 
 // 7. A missing key throws an Error that names it; so do an empty entry and a glossary that inherits the key.
-assert.throws(() => termHint(G, "nope", "x"), (e) => e instanceof Error && e.message.includes('"nope"'));
-assert.throws(() => termHintElement(G, "nope", "x", fakeDoc), (e) => e instanceof Error && e.message.includes('"nope"'));
+assert.throws(
+  () => termHint(G, "nope", "x"),
+  (e) => e instanceof Error && e.message.includes('"nope"'),
+);
+assert.throws(
+  () => termHintElement(G, "nope", "x", fakeDoc),
+  (e) => e instanceof Error && e.message.includes('"nope"'),
+);
 assert.throws(() => termHint({ k: { term: "k", text: "" } }, "k", "k"), /"k"/);
 assert.throws(() => termHint(G, "toString", "x"), /"toString"/);
 assert.throws(() => termHint(undefined, "est", "x"), /"est"/);
 
 // 8. learnMore adds the last line: a link after the sentence; an unsafe URL is refused.
 const more = termHint(G, "more", "a rule");
-assert.ok(more.endsWith('Short.<br><a href="https://example.com/doc?a=1&amp;b=2" target="_blank" rel="noopener">Learn more</a></span>'), more);
+assert.ok(
+  more.endsWith(
+    'Short.<br><a href="https://example.com/doc?a=1&amp;b=2" target="_blank" rel="noopener">Learn more</a></span>',
+  ),
+  more,
+);
 assert.ok(termHint(G, "rel", "a rule").includes('<a href="/docs/rule.md"'));
 assert.ok(!termHint(G, "est", "x").includes("Learn more"), "no link without learnMore");
 assert.throws(() => termHint(G, "bad", "x"), /"bad"/);
 assert.throws(() => termHintElement(G, "bad", "x", fakeDoc), /"bad"/);
 
-console.log("✓ js/hint.js parses as a module, keeps no stl- names, and its markup, ids, escaping, errors and learnMore are as documented");
+console.log(
+  "✓ js/hint.js parses as a module, keeps no stl- names, and its markup, ids, escaping, errors and learnMore are as documented",
+);
