@@ -22,3 +22,14 @@ updates:
       uv:
         patterns:
           - "*"
+  # The hook revisions of .pre-commit-config.yaml (the frozen SHA keeps its version comment).
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      pre-commit:
+        patterns:
+          - "*"
