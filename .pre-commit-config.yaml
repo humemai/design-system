@@ -14,7 +14,7 @@ repos:
       - id: mixed-line-ending
         exclude: '^fonts/|\.(svg|png|ico|ttf)$'
   - repo: https://github.com/biomejs/pre-commit
-    rev: 19865851e014cbe6138e295365f95ca51bf953f8 # frozen: v0.6.1
+    rev: 3ca35879979221bf1f403d65f2243655a4da388f # frozen: v2.6.10
     hooks:
       - id: biome-ci
         additional_dependencies: ["@biomejs/biome@2.6.11"]
