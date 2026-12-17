@@ -43,6 +43,8 @@ export function bindHints(doc = document) {
     const left = Math.max(EDGE, Math.min(t.left + t.width / 2 - b.width / 2, vw - b.width - EDGE));
     let top = t.bottom + GAP;
     if (top + b.height > vh - EDGE && t.top - GAP - b.height >= EDGE) top = t.top - GAP - b.height;
+    // When neither side fits, keep the bubble inside the viewport (the top edge wins if it is taller than the viewport).
+    top = Math.max(EDGE, Math.min(top, vh - b.height - EDGE));
     bubble.style.left = `${Math.round(left)}px`;
     bubble.style.top = `${Math.round(top)}px`;
     bubble.dataset.placed = "";
