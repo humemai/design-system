@@ -209,7 +209,7 @@ def lint(text):
                 if in_container:
                     for sel in selectors(node.prelude):
                         # A named query styles only its own container; an unnamed one may reach any of them.
-                        if any(sel in (container_selectors.get(q, set()) if q else set().union(*container_selectors.values())) for q in in_container[-1:]):
+                        if any(sel in (container_selectors.get(q, set()) if q else set().union(*container_selectors.values())) for q in in_container):
                             yield line, "container-self", f"{sel} styles itself inside an @container rule; a container cannot, style a child"
                 for name in ("column-count", "columns"):
                     if name in decls:
