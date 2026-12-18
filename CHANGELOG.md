@@ -9,6 +9,7 @@ Minor audit findings (humemai/design-system#49).
 - `js/hint.js`: the pointer can now move from the button onto the bubble, so a "Learn more" link in it can be reached with a mouse (WCAG 1.4.13, hoverable). The bubble closes 150 ms after the pointer leaves both the button and the bubble, unless it was clicked. Vendored copies need `scripts/vendor-all.sh`.
 - `scripts/check_css.py`: an error inside a declaration value (`url(foo"bar")`, an unclosed string) is now reported, and a rule inside an `@container` query that names another container (`@container outer (...) { .inner { ... } }`) no longer fails `container-self` for a nested container.
 - `scripts/check_layout.py`: an unclosed `@container` block raises an error instead of looping forever.
+- `css/mkdocs.css`: the palette example in the header comment is now a valid YAML mapping (humemai/humemai-docs#40). Comment only; the rules are unchanged.
 - `pyproject.toml` and `uv.lock` are at 0.3.2, so the entry and the version match.
 
 ## 0.3.1 (2026-12-17)
