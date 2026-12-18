@@ -2,6 +2,15 @@
 
 Versions are in `pyproject.toml`. A tag is the bare version (`0.2.0`, no `v`) on the commit that carries it, and a vendored copy records it in its `VERSION.md`.
 
+## 0.3.2 (2026-12-18)
+
+Minor audit findings (humemai/design-system#49).
+
+- `js/hint.js`: the pointer can now move from the button onto the bubble, so a "Learn more" link in it can be reached with a mouse (WCAG 1.4.13, hoverable). The bubble closes 150 ms after the pointer leaves both the button and the bubble, unless it was clicked. Vendored copies need `scripts/vendor-all.sh`.
+- `scripts/check_css.py`: an error inside a declaration value (`url(foo"bar")`, an unclosed string) is now reported, and a rule inside an `@container` query that names another container (`@container outer (...) { .inner { ... } }`) no longer fails `container-self` for a nested container.
+- `scripts/check_layout.py`: an unclosed `@container` block raises an error instead of looping forever.
+- `pyproject.toml` and `uv.lock` are at 0.3.2, so the entry and the version match.
+
 ## 0.3.1 (2026-12-17)
 
 - `js/hint.js`: a hint bubble that fits neither below nor above its button is now clamped inside the viewport, so it no longer runs off the bottom of the screen (humemai/design-system#49). Vendored copies need `scripts/vendor-all.sh`.

@@ -44,3 +44,16 @@
   height: 12rem;
   overflow: auto;
 }
+
+/* A named query styles a child, even one that is itself a container for another name. */
+.outer {
+  container: outer / inline-size;
+}
+.inner {
+  container: inner / inline-size;
+}
+@container outer (width >= 40rem) {
+  .inner {
+    padding: 2rem;
+  }
+}
