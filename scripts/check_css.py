@@ -107,6 +107,9 @@ SHRINK_PROPS = {"flex", "flex-basis", "flex-grow", "flex-shrink"}
 SHRINK_WIDTHS = re.compile(r"\b(?:fit-content|max-content|min-content)\b", re.I)
 
 
+QUERY_NAME = re.compile(r"\s*([-\w]+)(?![-\w(])")
+
+
 def split_top(text, sep=","):
     """Split on a separator that is not inside parentheses."""
     parts, depth, cur = [], 0, []
@@ -171,8 +174,8 @@ def lint(text):
                     names = {None}
                     for d in found:
                         if d.lower_name in ("container", "container-name"):
-                            first = tinycss2.serialize(d.value).split("/")[0].split()
-                            names = {first[0]} if first else names
+                            listed = tinycss2.serialize(d.value).split("/")[0].split()  # a name list; the shorthand may hold several
+                            names = set(listed) if listed else names
                     for cname in names:
                         container_selectors.setdefault(cname, set()).update(selectors(node.prelude))
             elif node.type == "at-rule" and node.content is not None:
@@ -193,8 +196,8 @@ def lint(text):
                 if node.content is not None:
                     inner = tinycss2.parse_rule_list(node.content, skip_comments=True, skip_whitespace=True)
                     if node.lower_at_keyword == "container":
-                        head = prelude.strip().split("(")[0].split()
-                        queried = head[0] if head and not head[0].lower().startswith(("not", "style", "scroll-state")) else None
+                        named = QUERY_NAME.match(prelude)  # a name, not a condition (not, and, or) or a function (style(), scroll-state())
+                        queried = named.group(1) if named and named.group(1).lower() not in ("not", "and", "or") else None
                         yield from walk(inner, (in_container or ()) + (queried,))
                     else:
                         yield from walk(inner, in_container)

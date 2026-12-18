@@ -57,3 +57,16 @@
     padding: 2rem;
   }
 }
+
+/* Container names may start like a keyword and a container may carry several names. */
+.notebook {
+  container: notebook / inline-size;
+}
+.multi {
+  container: first second / inline-size;
+}
+@container notebook (width >= 40rem) {
+  .multi {
+    padding: 2rem;
+  }
+}
