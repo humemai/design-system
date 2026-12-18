@@ -44,11 +44,23 @@ RULES = ("media-px", "media-range", "column", "column-height", "autofit", "conta
 FONT_VIEWPORT_ALLOWED = {"--hm-text-display"}
 
 
+def value_errors(tokens):
+    """Yield (line, message) for an error token in a declaration value, inside functions too."""
+    for tok in tokens:
+        if tok.type == "error":
+            yield tok.source_line, tok.message
+        elif tok.type in ("function", "() block", "[] block", "{} block"):
+            yield from value_errors(tok.arguments if tok.type == "function" else tok.content)
+
+
 def errors(nodes, name):
-    """Yield (line, message) for every parse error, descending into blocks."""
+    """Yield (line, message) for every parse error, descending into blocks and declaration values."""
     for node in nodes:
         if node.type == "error":
             yield node.source_line, node.message
+        elif node.type == "declaration":
+            # A bad URL token (url(foo"bar")) or an unclosed string sits in the value, not in the rule.
+            yield from value_errors(node.value)
         elif node.type == "qualified-rule" and node.content is not None:
             # Style rules hold declarations, which may nest further rules.
             yield from errors(tinycss2.parse_blocks_contents(node.content), name)
@@ -93,6 +105,9 @@ SHRINK = {
 }
 SHRINK_PROPS = {"flex", "flex-basis", "flex-grow", "flex-shrink"}
 SHRINK_WIDTHS = re.compile(r"\b(?:fit-content|max-content|min-content)\b", re.I)
+
+
+QUERY_NAME = re.compile(r"\s*([-\w]+)(?![-\w(])")
 
 
 def split_top(text, sep=","):
@@ -149,19 +164,27 @@ def declarations(content):
 def lint(text):
     """Yield (line, rule id, message) for every layout-rule violation in text."""
     nodes = tinycss2.parse_stylesheet(text, skip_comments=True, skip_whitespace=True)
-    container_selectors = set()
+    container_selectors = {}  # container name (None when unnamed) -> selectors that declare it
 
     def collect(rule_nodes):
         for node in rule_nodes:
             if node.type == "qualified-rule" and node.content is not None:
-                if any(d.type == "declaration" and d.lower_name in ("container-type", "container") for d in declarations(node.content)):
-                    container_selectors.update(selectors(node.prelude))
+                found = [d for d in declarations(node.content) if d.type == "declaration" and d.lower_name in ("container-type", "container", "container-name")]
+                if found:
+                    names = {None}
+                    for d in found:
+                        if d.lower_name in ("container", "container-name"):
+                            listed = tinycss2.serialize(d.value).split("/")[0].split()  # a name list; the shorthand may hold several
+                            names = set(listed) if listed else names
+                    for cname in names:
+                        container_selectors.setdefault(cname, set()).update(selectors(node.prelude))
             elif node.type == "at-rule" and node.content is not None:
                 collect(tinycss2.parse_rule_list(node.content, skip_comments=True, skip_whitespace=True))
 
     collect(nodes)
 
     def walk(rule_nodes, in_container):
+        # in_container: False, or the tuple of names the enclosing @container rules query (None = unnamed).
         for node in rule_nodes:
             if node.type == "at-rule":
                 prelude = tinycss2.serialize(node.prelude)
@@ -172,7 +195,12 @@ def lint(text):
                         yield node.source_line, "media-range", f"@media {prelude.strip()}: use the range syntax, (width >= 62.5rem)"
                 if node.content is not None:
                     inner = tinycss2.parse_rule_list(node.content, skip_comments=True, skip_whitespace=True)
-                    yield from walk(inner, in_container or node.lower_at_keyword == "container")
+                    if node.lower_at_keyword == "container":
+                        named = QUERY_NAME.match(prelude)  # a name, not a condition (not, and, or) or a function (style(), scroll-state())
+                        queried = named.group(1) if named and named.group(1).lower() not in ("not", "and", "or") else None
+                        yield from walk(inner, (in_container or ()) + (queried,))
+                    else:
+                        yield from walk(inner, in_container)
             elif node.type == "qualified-rule" and node.content is not None:
                 items = declarations(node.content)
                 decls = {d.lower_name: tinycss2.serialize(d.value).strip() for d in items if d.type == "declaration"}
@@ -180,7 +208,8 @@ def lint(text):
                 names = set(decls)
                 if in_container:
                     for sel in selectors(node.prelude):
-                        if sel in container_selectors:
+                        # A named query styles only its own container; an unnamed one may reach any of them.
+                        if any(sel in (container_selectors.get(q, set()) if q else set().union(*container_selectors.values())) for q in in_container):
                             yield line, "container-self", f"{sel} styles itself inside an @container rule; a container cannot, style a child"
                 for name in ("column-count", "columns"):
                     if name in decls:

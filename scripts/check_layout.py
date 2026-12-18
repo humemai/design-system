@@ -86,12 +86,17 @@ def strip_container_blocks(css):
         start = css.find("@container")
         if start < 0:
             return css
-        depth, i = 0, css.index("{", start)
+        i = css.find("{", start)
+        if i < 0:
+            raise ValueError(f"@container at offset {start} has no block")
+        depth = 0
         for j in range(i, len(css)):
             depth += (css[j] == "{") - (css[j] == "}")
             if depth == 0:
                 css = css[:start] + css[j + 1:]
                 break
+        else:  # no closing brace: without this the loop would find the same @container forever
+            raise ValueError(f"unclosed @container block at offset {start}")
 
 
 def build(html, strip=False):
