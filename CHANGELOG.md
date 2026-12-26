@@ -2,6 +2,10 @@
 
 Versions are in `pyproject.toml`. A tag is the bare version (`0.2.0`, no `v`) on the commit that carries it, and a vendored copy records it in its `VERSION.md`.
 
+## Unreleased
+
+- `scripts/vendor-all.sh` no longer lists tiervec: that repository is now `streaming-vector-bench` and has no documentation site. Scripts only: no vendored file changed.
+
 ## 0.3.2 (2026-12-18)
 
 Minor audit findings (humemai/design-system#49).
