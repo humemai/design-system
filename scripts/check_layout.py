@@ -15,6 +15,8 @@ it) or Playwright's own. These are the headless-checkable requirements of the RE
   scroller-named      an element that scrolls sideways is a .hm-table-scroll with role,
                       tabindex 0 and an aria-label
   table-wrapper       a wide table scrolls inside its wrapper at 320px (and the wrapper is there)
+  table-cell-text     visible text in each header and body cell stays inside all four edges,
+                      including text inside nested inline elements
   scroll-cue          a table that scrolls shows a shadow on the right edge of its scroller while more is to
                       the right, and none at the far end or when it does not scroll, in light and in dark
                       (pixels of a screenshot, beside a body row)
@@ -52,13 +54,14 @@ WIDTHS = (320, 360, 768, 1280, 2560)
 # 200% is what WCAG 1.4.4 asks for. At 300% a single word of a card no longer fits
 # 320px whatever the grid does, so it is not a check of this system.
 ROOTS = (100, 200)
-CHECKS = ("no-sideways-scroll", "scroller-named", "table-wrapper", "scroll-cue", "card-heights", "measure",
+CHECKS = ("no-sideways-scroll", "scroller-named", "table-wrapper", "table-cell-text", "scroll-cue", "card-heights", "measure",
           "container-width", "container-base", "size-classes", "page-container", "tabs", "key-values", "static-card")
 
 # One defect each: (old, new) text replacements on the good page, every anchor present once.
 BAD = {
     "no-sideways-scroll": [('<p><button class="hm-hint"', '<div style="width: 600px; height: 4px; background: red"></div><p><button class="hm-hint"')],
     "scroller-named": [('<div class="hm-table-scroll" id="scroller" role="region" tabindex="0" aria-label="Wide results">', '<div class="hm-table-scroll" id="scroller">')],
+    "table-cell-text": [('<code>src/humemai/memory/consolidation_scheduler.py</code>', '<code style="white-space:nowrap">src/humemai/memory/consolidation_scheduler.py</code>')],
     "table-wrapper": [('<div class="hm-table-scroll" id="scroller"', '<div class="hm-table-scroll" id="scroller" style="overflow: visible"')],
     "scroll-cue": [('<div class="hm-table-scroll" id="scroller" role="region"', '<div class="hm-table-scroll" id="scroller" style="background-image: none" role="region"')],
     "card-heights": [('<div class="hm-card-grid" id="cards">', '<div class="hm-card-grid" id="cards" style="grid-auto-rows: auto">')],
@@ -146,6 +149,79 @@ SCROLLERS = """() => [...document.querySelectorAll('body *')].filter(e => {
 PAGE_SCROLL = "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
 
 
+# A table can fit its scroller while a word runs into the next column. Measure the text
+# fragments themselves, not the size of their inline wrapper or the scroller's viewport.
+CELL_TEXT = """() => {
+  const range = document.createRange(), escaped = [];
+  let measured = 0;
+  for (const cell of document.querySelectorAll('th, td')) {
+    if (getComputedStyle(cell).display === 'contents') continue;
+    const box = cell.getBoundingClientRect();
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.data.trim();
+      if (!text || getComputedStyle(node.parentElement).visibility !== 'visible') continue;
+      let parent = node.parentElement;
+      while (getComputedStyle(parent).display === 'contents') parent = parent.parentElement;
+      if (!parent.checkVisibility()) continue;
+      const style = getComputedStyle(node.parentElement);
+      const lineHeight = parseFloat(style.lineHeight);
+      let horizontal = style.writingMode === 'horizontal-tb';
+      let hidden = false;
+      for (let e = parent; e; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.display === 'contents') continue;
+        if (s.opacity === '0') hidden = true;
+        if (s.transform !== 'none' || s.rotate !== 'none') horizontal = false;
+      }
+      if (hidden) continue;
+      range.selectNodeContents(node);
+      for (const fragment of range.getClientRects()) {
+        let {left, top, right, bottom} = fragment;
+        // A font's text rectangle can be taller than its line box even when the line fits.
+        if (horizontal && lineHeight >= parseFloat(style.fontSize) && lineHeight < fragment.height) {
+          const extra = (fragment.height - lineHeight) / 2;
+          top += extra;
+          bottom -= extra;
+        }
+        // A clipped label can have a large text rectangle but no visible ink outside its box.
+        let containingBlock = null;
+        for (let e = parent; e; e = e.parentElement) {
+          const s = getComputedStyle(e);
+          if (s.display === 'contents') continue;
+          const positioned = s.position === 'absolute' || s.position === 'fixed';
+          if (e === containingBlock) containingBlock = null;
+          if (s.clipPath === 'inset(50%)' || (positioned && s.clip === 'rect(0px, 0px, 0px, 0px)')) {
+            right = left;
+            break;
+          }
+          // An out-of-flow child can escape overflow on ancestors inside its containing block.
+          const paint = /(^| )(paint|content|strict)( |$)/.test(s.contain);
+          const clips = paint || s.clipPath === 'inset(0px)';
+          if (s.display !== 'inline' && (clips || !containingBlock)) {
+            const clip = e.getBoundingClientRect();
+            const margin = parseFloat(s.overflowClipMargin) || 0;
+            const x = s.overflowX === 'clip' ? margin : 0, y = s.overflowY === 'clip' ? margin : 0;
+            if (clips || s.overflowX !== 'visible') { left = Math.max(left, clip.left - x); right = Math.min(right, clip.right + x); }
+            if (clips || s.overflowY !== 'visible') { top = Math.max(top, clip.top - y); bottom = Math.min(bottom, clip.bottom + y); }
+          }
+          if (e === cell) break;
+          if (positioned && !containingBlock) containingBlock = e.offsetParent || document.body;
+        }
+        if (right <= left || bottom <= top) continue;
+        measured++;
+        const excess = Math.max(box.left - left, right - box.right, box.top - top, bottom - box.bottom);
+        if (excess > 1) {
+          escaped.push({table: cell.closest('table').id, row: cell.parentElement.rowIndex + 1,
+                        cell: cell.cellIndex + 1, text: text.slice(0, 80), excess: Math.round(excess)});
+        }
+      }
+    }
+  }
+  return {measured, escaped};
+}"""
+
+
 # The pixel at the right edge of the scroller, beside a body row (the row's top padding, where no text is), against the scroller's own fill.
 CUE_PROBE = """() => { const w = document.querySelector('#scroller'); w.scrollIntoView({block: 'center'}); const r = w.getBoundingClientRect(); const td = w.querySelector('tbody td').getBoundingClientRect();
   return {x: r.right - 4, y: td.top + 1, fill: getComputedStyle(w).backgroundColor, over: w.scrollWidth > w.clientWidth + 1, left: w.scrollLeft, max: w.scrollWidth - w.clientWidth}; }"""
@@ -184,6 +260,9 @@ def run_checks(run):
             run.at(width, root)
             sw, cw = run.js(PAGE_SCROLL)
             run.check("no-sideways-scroll", sw <= cw, f"{width}px at {root}% root: scrollWidth {sw} > clientWidth {cw}")
+            cells = run.js(CELL_TEXT)
+            run.check("table-cell-text", cells["measured"] and not cells["escaped"],
+                      f"{width}px at {root}% root: {cells['measured']} text fragments, outside their cells: {cells['escaped']}")
             if width <= 360:
                 for s in run.js(SCROLLERS):
                     named = "hm-table-scroll" in s["cls"].split() and s["role"] == "region" and s["tab"] == "0" and (s["label"] or "").strip()
