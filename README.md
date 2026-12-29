@@ -277,7 +277,7 @@ How a view shows what belongs together, so that a reader can tell which block a 
 
 ## Using it
 
-Five repositories carry a vendored copy: humem.ai, audit-ready-memory, humemdb (its documentation site), humemai-docs, and the Humem Tower (`humem-ops`, which sits under `../tae898/` and is written as a path in `CONSUMERS`). `arcadedb-embedded-python` is archived and no longer a consumer. After a change here is merged, update all of them from the checkouts in one run, then commit in each:
+Check out all five consumers beside `design-system` in the same parent directory. [`scripts/vendor-all.sh`](scripts/vendor-all.sh) lists each checkout and its brand directory in `CONSUMERS`. The Humem Tower checkout belongs at `../humem-ops`. After a change here is merged, update the copies in one run, then commit in each consumer.
 
 ```bash
 scripts/vendor-all.sh --check   # which copies are behind, and which files differ
