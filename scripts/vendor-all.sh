@@ -4,23 +4,19 @@
 #   scripts/vendor-all.sh            re-vendor every copy that is behind
 #   scripts/vendor-all.sh --check    report only; exit 1 if any copy is behind
 #
-# The consumers are checkouts beside this repo (../<repo>), or elsewhere under
-# the same repositories root when the entry gives a path (../tae898/humem-ops,
-# the Humem Tower). One run replaces a vendor-into.sh call per repository, which
-# is how copies went stale: on 2026-10-02 four of the five were a social card
-# behind (#3).
+# Each consumer is a sibling checkout (../<repo>). One run replaces a
+# vendor-into.sh call per repository. On 2026-10-02 four of the five copies
+# were a social card behind (#3).
 # Commit the result in each consumer; this script never commits or pushes.
 set -euo pipefail
 
-# <repo>:<brand directory inside it>. <repo> is a directory name beside this
-# repo, or a path from this repo's parent, which may start with ../ to reach
-# another area (the Tower). Messages name the repo by its last path component.
+# <sibling checkout name>:<brand directory inside it>
 CONSUMERS=(
   "humem.ai:public/brand"
   "audit-ready-memory:docs/brand"
   "humemdb:docs/brand"
   "humemai-docs:brand"
-  "../tae898/humem-ops:src/controlplane/tower/static/brand"
+  "humem-ops:src/controlplane/tower/static/brand"
 )
 
 mode=apply
@@ -75,11 +71,10 @@ skipped=0
 for entry in "${CONSUMERS[@]}"; do
   repo=${entry%%:*}
   rel=${entry#*:}
-  name=${repo##*/}
   dir="$root/$repo"
   dest="$dir/$rel"
   if ! git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
-    echo "✗ $name: no checkout at $dir"
+    echo "✗ $repo: no checkout at $dir"
     skipped=1
     continue
   fi
@@ -88,11 +83,11 @@ for entry in "${CONSUMERS[@]}"; do
   pinned_version=$(sed -n 's/^Version:[[:space:]]*//p' "$dest/VERSION.md" 2>/dev/null || true)
   pinned="${pinned}${pinned_version:+, $pinned_version}"
   if [ "$have" = "$want" ]; then
-    echo "✓ $name: up to date (${pinned})"
+    echo "✓ $repo: up to date (${pinned})"
     continue
   fi
   behind=1
-  echo "• $name: behind (pinned ${pinned:-nothing}), differs in:"
+  echo "• $repo: behind (pinned ${pinned:-nothing}), differs in:"
   changed "$dest" "$stage/brand" | sed 's/^/    /'
   [ "$mode" = check ] && continue
   if [ -n "$(git -C "$dir" status --porcelain -- "$rel")" ]; then
