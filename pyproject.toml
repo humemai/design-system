@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "cairosvg>=2.9.1",
     "fonttools>=4.69.1",
-    "numpy>=2.5.5",
+    "numpy>=2.6.0",
     "pillow>=13.0.0",
     "qrcode>=8.3.1",
     "uharfbuzz>=0.57.0",
